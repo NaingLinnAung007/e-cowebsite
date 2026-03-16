@@ -84,12 +84,17 @@ if (isset($_POST['submit'])) {
                 '$hashedPassword', $role_id, $category_id, 'Pending', 0, NOW())";
 
                 if (mysqli_query($db, $query)) {
+                    $success_message = "အောင်မြင်ပါသည်။ သင်၏အကောင့်ကို စီမံခန့်ခွဲသူမှ အတည်ပြုပြီးပါက ဝင်ရောက်နိုင်ပါမည်။";
+                    
+                    // Redirect based on category
+                    $redirect_page = "login.php";
+                    
                     echo "<script>
-                            alert('အောင်မြင်ပါသည်။');
-                            window.location.href='business_man_login.php';
+                            alert('အောင်မြင်ပါသည်။ သင်၏အကောင့်ကို စီမံခန့်ခွဲသူမှ အတည်ပြုပြီးပါက ဝင်ရောက်နိုင်ပါမည်။');
+                            window.location.href='$redirect_page';
                           </script>";
                 } else {
-                    echo "<script>alert('မအောင်မြင်ပါ။');</script>";
+                    echo "<script>alert('မအောင်မြင်ပါ။ ထပ်မံကြိုးစားကြည့်ပါ။');</script>";
                 }
             }
         }
@@ -98,11 +103,11 @@ if (isset($_POST['submit'])) {
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="my">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>မှတ်ပုံတင်ရန် | Business Registration</title>
+    <title>မှတ်ပုံတင်ရန် | ပုသိမ်မြို့ ဝန်ဆောင်မှုပေါ်တယ်</title>
     
     <!-- Bootstrap 5 CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -117,7 +122,7 @@ if (isset($_POST['submit'])) {
         }
         
         body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #4158D0 0%, #C850C0 100%);
             min-height: 100vh;
             padding: 2rem 0;
         }
@@ -137,7 +142,7 @@ if (isset($_POST['submit'])) {
         }
         
         .card-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #4158D0 0%, #C850C0 100%);
             padding: 2rem;
             border: none;
             text-align: center;
@@ -184,7 +189,7 @@ if (isset($_POST['submit'])) {
         }
         
         .form-label i {
-            color: #667eea;
+            color: #C850C0;
             margin-right: 8px;
             width: 20px;
         }
@@ -199,13 +204,13 @@ if (isset($_POST['submit'])) {
         }
         
         .form-control:focus, .form-select:focus {
-            border-color: #667eea;
-            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            border-color: #C850C0;
+            box-shadow: 0 0 0 4px rgba(200, 80, 192, 0.1);
             outline: none;
         }
         
         .form-control:hover, .form-select:hover {
-            border-color: #764ba2;
+            border-color: #4158D0;
         }
         
         .input-group-custom {
@@ -218,7 +223,7 @@ if (isset($_POST['submit'])) {
             left: 16px;
             top: 50%;
             transform: translateY(-50%);
-            color: #667eea;
+            color: #C850C0;
             font-size: 1.2rem;
             z-index: 10;
         }
@@ -240,7 +245,7 @@ if (isset($_POST['submit'])) {
         }
         
         .file-upload-wrapper .form-control:hover {
-            border-color: #667eea;
+            border-color: #C850C0;
             background: #f0f4fa;
         }
         
@@ -252,7 +257,7 @@ if (isset($_POST['submit'])) {
         }
         
         .btn-register {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #4158D0 0%, #C850C0 100%);
             border: none;
             border-radius: 12px;
             padding: 14px 20px;
@@ -263,12 +268,12 @@ if (isset($_POST['submit'])) {
             transition: all 0.3s ease;
             text-transform: uppercase;
             letter-spacing: 1px;
-            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+            box-shadow: 0 10px 20px rgba(65, 88, 208, 0.3);
         }
         
         .btn-register:hover {
             transform: translateY(-2px);
-            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 15px 30px rgba(200, 80, 192, 0.4);
         }
         
         .btn-register:active {
@@ -327,6 +332,16 @@ if (isset($_POST['submit'])) {
             border: none;
         }
         
+        .category-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: linear-gradient(135deg, #4158D0 0%, #C850C0 100%);
+            color: white;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
         @media (max-width: 768px) {
             .card-body {
                 padding: 1.5rem;
@@ -349,6 +364,13 @@ if (isset($_POST['submit'])) {
             </div>
 
             <div class="card-body">
+                <!-- Category Info Badge -->
+                <div class="text-center mb-4">
+                    <span class="category-badge">
+                        <i class="fas fa-store me-2"></i>လုပ်ငန်းရှင်များအတွက် မှတ်ပုံတင်ခြင်း
+                    </span>
+                </div>
+
                 <form method="POST" enctype="multipart/form-data">
                     
                     <!-- Personal Information Section -->
@@ -433,11 +455,15 @@ if (isset($_POST['submit'])) {
                             <select name="category_id" class="form-select" required>
                                 <option value="" selected disabled>-- လုပ်ငန်းအမျိုးအစားရွေးချယ်ပါ --</option>
                                 <option value="1"><i class="fas fa-school"></i> ကျောင်း</option>
-                                <option value="2"><i class="fas fa-hospital"></i> ဆေးရုံ</option>
+                                <option value="2"><i class="fas fa-hospital"></i> ဆေးခန်း/ဆေးရုံ</option>
                                 <option value="3"><i class="fas fa-bus"></i> ကားလိုင်း</option>
                                 <option value="4"><i class="fas fa-hotel"></i> ဟိုတယ်</option>
-                                <option value="5"><i class="fas fa-box"></i> ထုတ်ကုန်</option>
+                                <option value="5"><i class="fas fa-box"></i> ထုတ်ကုန်/ကုန်ပစ္စည်း</option>
                             </select>
+                            <small class="form-text-custom">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Category 5 = ထုတ်ကုန်ရောင်းချသူများအတွက်
+                            </small>
                         </div>
                     </div>
 
@@ -468,16 +494,27 @@ if (isset($_POST['submit'])) {
                         </div>
                     </div>
 
-                    <!-- Terms and Conditions -->
-                    <!-- <div class="mb-4">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="termsCheck" required>
-                            <label class="form-check-label" for="termsCheck">
-                                စည်းမျဉ်းစည်းကမ်းများကို ဖတ်ရှုနားလည်သဘောတူပါသည် 
-                                <a href="#" class="text-primary">အသေးစိတ်ကြည့်ရန်</a>
-                            </label>
+                    <!-- Product Admin Note (For Category 5) -->
+                    <div class="alert alert-info mt-3" style="border-radius: 12px; background: #e0f2fe; border: none;">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-box fa-2x me-3" style="color: #0369a1;"></i>
+                            <div>
+                                <strong>ထုတ်ကုန်ရောင်းချသူများအတွက် အထူးအချက်အလက်</strong><br>
+                                <small>Category 5 (ထုတ်ကုန်) ရွေးချယ်ပါက အတည်ပြုပြီးနောက် ထုတ်ကုန်စီမံခန့်ခွဲမှုစာမျက်နှာသို့ ဝင်ရောက်နိုင်မည်ဖြစ်ပါသည်။</small>
+                            </div>
                         </div>
-                    </div> -->
+                    </div>
+
+                    <!-- Default Password Info -->
+                    <div class="alert alert-warning mt-3" style="border-radius: 12px; background: #fef9c3; border: none;">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-key fa-2x me-3" style="color: #854d0e;"></i>
+                            <div>
+                                <strong>မူလစကားဝှက်</strong><br>
+                                <small>သင်၏မူလစကားဝှက်မှာ: <code>Password12345@</code> ဖြစ်ပါသည်။ ပထမဆုံးဝင်ရောက်ချိန်တွင် ပြောင်းလဲနိုင်ပါသည်။</small>
+                            </div>
+                        </div>
+                    </div>
 
                     <div class="d-grid">
                         <button type="submit" name="submit" class="btn-register">
@@ -501,14 +538,39 @@ if (isset($_POST['submit'])) {
         <div class="text-center mt-4">
             <p class="text-white">
                 အကောင့်ရှိပြီးသားလား? 
-                <a href="business_man_login.php" class="text-white fw-bold text-decoration-underline">
+                <a href="login.php" class="text-white fw-bold text-decoration-underline">
                     ဝင်ရောက်ရန် <i class="fas fa-arrow-right ms-1"></i>
                 </a>
             </p>
         </div>
     </div>
 
-    <!-- Bootstrap JS (Optional for some components) -->
+    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Optional: Category Selection Helper -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const categorySelect = document.querySelector('select[name="category_id"]');
+            const productNote = document.querySelector('.alert-info');
+            
+            if (categorySelect && productNote) {
+                categorySelect.addEventListener('change', function() {
+                    if (this.value === '5') {
+                        productNote.style.display = 'block';
+                    } else {
+                        productNote.style.display = 'none';
+                    }
+                });
+                
+                // Trigger on page load
+                if (categorySelect.value === '5') {
+                    productNote.style.display = 'block';
+                } else {
+                    productNote.style.display = 'none';
+                }
+            }
+        });
+    </script>
 </body>
 </html>

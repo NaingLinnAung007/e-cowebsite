@@ -980,7 +980,7 @@ border: 1px solid rgba(255, 255, 255, 0.2);
                 </li>
                 <li class="nav-item px-3"><a class="nav-link text-primary" href="">စီးပွားရေးလုပ်ငန်း</a>
                 </li>
-                 <li class="nav-item px-3"><a class="nav-link text-primary" href="#">ဒေသထွက်ကုန်များ</a>
+                 <li class="nav-item px-3"><a class="nav-link text-primary" href="product.php">ဒေသထွက်ကုန်များ</a>
             </ul>
         </div>
     </nav>

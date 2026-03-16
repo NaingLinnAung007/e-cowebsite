@@ -82,63 +82,54 @@ if (isset($_POST['login'])) {
 
             if ($row['role_id'] == 1) {
 
-                // Product Admin Special Case
+                // ✅ PRODUCT ADMIN (Category ID 5) - တန်းရောက်ရမည်
                 if ($row['category_id'] == 5) {
                     header("Location: productAdminDashboard.php");
                     exit;
                 }
 
-                if ($row['is_registered'] == 1) {
-
-                    switch ($row['category_id']) {
-
-                        case 1:
-                            header("Location: SchoolAdminDashboard.php");
-                            break;
-
-                        case 2:
-                            header("Location: healthAdminDashboard.php");
-                            break;
-
-                        case 3:
-                            header("Location: BusAdminDashboard.php");
-                            break;
-
-                        case 4:
-                            header("Location: hotelAdminDashboard.php");
-                            break;
-
-                        default:
-                            echo "<script>alert('Invalid category');</script>";
-                            break;
+                // ✅ SCHOOL ADMIN (Category ID 1)
+                if ($row['category_id'] == 1) {
+                    if ($row['is_registered'] == 1) {
+                        header("Location: SchoolAdminDashboard.php");
+                    } else {
+                        header("Location: register_school.php");
                     }
-
-                } else {
-
-                    switch ($row['category_id']) {
-
-                        case 1:
-                            header("Location: register_school.php");
-                            break;
-
-                        case 2:
-                            header("Location: register_health.php");
-                            break;
-
-                        case 3:
-                            header("Location: register_bus.php");
-                            break;
-
-                        case 4:
-                            header("Location: register_hotel.php");
-                            break;
-
-                        default:
-                            echo "<script>alert('Invalid category');</script>";
-                            break;
-                    }
+                    exit;
                 }
 
+                // ✅ HEALTH ADMIN (Category ID 2)
+                if ($row['category_id'] == 2) {
+                    if ($row['is_registered'] == 1) {
+                        header("Location: healthAdminDashboard.php");
+                    } else {
+                        header("Location: register_health.php");
+                    }
+                    exit;
+                }
+
+                // ✅ BUS ADMIN (Category ID 3)
+                if ($row['category_id'] == 3) {
+                    if ($row['is_registered'] == 1) {
+                        header("Location: BusAdminDashboard.php");
+                    } else {
+                        header("Location: register_bus.php");
+                    }
+                    exit;
+                }
+
+                // ✅ HOTEL ADMIN (Category ID 4)
+                if ($row['category_id'] == 4) {
+                    if ($row['is_registered'] == 1) {
+                        header("Location: hotelAdminDashboard.php");
+                    } else {
+                        header("Location: register_hotel.php");
+                    }
+                    exit;
+                }
+
+                // Invalid category
+                echo "<script>alert('Invalid category');</script>";
                 exit;
             }
 
@@ -182,7 +173,6 @@ if (isset($_POST['login'])) {
             overflow: hidden;
         }
         
-        /* Animated Background Elements - Updated Colors */
         body::before {
             content: '';
             position: absolute;
@@ -235,13 +225,6 @@ if (isset($_POST['login'])) {
             margin-bottom: 0.5rem;
         }
 
-        .login-subheader {
-            color: #64748b;
-            text-align: center;
-            margin-bottom: 2rem;
-            font-size: 0.95rem;
-        }
-
         .form-label {
             font-weight: 600;
             color: #334155;
@@ -268,15 +251,6 @@ if (isset($_POST['login'])) {
             outline: none;
         }
 
-        .input-icon {
-            position: absolute;
-            left: 1rem;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #94a3b8;
-            z-index: 10;
-        }
-
         .btn-login {
             background: linear-gradient(90deg, #4158D0, #C850C0);
             border: none;
@@ -297,22 +271,12 @@ if (isset($_POST['login'])) {
             background: linear-gradient(90deg, #3a4eb8, #b048a8);
         }
 
-        .btn-login:active {
-            transform: translateY(0);
-        }
-
         .brand-badge {
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 0.5rem;
             margin-bottom: 2rem;
-        }
-
-        .brand-badge img {
-            width: 50px;
-            height: 50px;
-            border-radius: 12px;
         }
 
         .brand-badge span {
@@ -333,24 +297,14 @@ if (isset($_POST['login'])) {
         .footer-note i {
             color: #C850C0;
         }
-
-        /* Alert customization */
-        .alert {
-            border-radius: 1rem;
-            border: none;
-            padding: 1rem;
-            margin-bottom: 1.5rem;
-        }
     </style>
 </head>
 
 <body>
-
     <div class="login-card">
         
         <!-- Brand Badge -->
         <div class="brand-badge">
-            <!-- <img src="Photo/u.png" alt="ပုသိမ်မြို့"> -->
             <span>ပုသိမ်မြို့</span>
         </div>
 
@@ -358,36 +312,27 @@ if (isset($_POST['login'])) {
         <div class="login-header">
             အက်ဒမင် ဝင်ရောက်ရန်
         </div>
-        <!-- <div class="login-subheader">
-            စီမံခန့်ခွဲသူများအတွက် လုံခြုံစိတ်ချရသော ဝင်ပေါက်
-        </div> -->
 
         <!-- Login Form -->
         <form method="POST">
-
             <!-- Email Field -->
             <div class="input-group-custom">
-                <!-- <i class="bi bi-envelope-fill input-icon"></i> -->
-                 <label class="form-label" style="margin-left: 1.5rem;">အီးမေးလ်</label>
+                <label class="form-label" style="margin-left: 1.5rem;">အီးမေးလ်</label>
                 <input type="email" name="email" class="form-control" 
                        placeholder="example@domain.com" required>
-                
             </div>
 
             <!-- Password Field -->
             <div class="input-group-custom">
-                <!-- <i class="bi bi-lock-fill input-icon"></i> -->
-                 <label class="form-label" style="margin-left: 1.5rem;">စကားဝှက်</label>
+                <label class="form-label" style="margin-left: 1.5rem;">စကားဝှက်</label>
                 <input type="password" name="password" class="form-control" 
                        placeholder="••••••••" required>
-                
             </div>
 
             <!-- Login Button -->
             <button type="submit" name="login" class="btn-login">
                 <i class="bi bi-box-arrow-in-right me-2"></i>ဝင်ရောက်မည်
             </button>
-
         </form>
 
         <!-- Footer Note -->
@@ -395,9 +340,6 @@ if (isset($_POST['login'])) {
             <i class="bi bi-shield-check me-1"></i> 
             စီမံခန့်ခွဲသူများအတွက်သာ ရည်ရွယ်ပါသည်။
         </div>
-
     </div>
-
 </body>
-
 </html>

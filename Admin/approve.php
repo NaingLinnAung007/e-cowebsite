@@ -19,6 +19,19 @@ require 'PHPMailer-master/src/SMTP.php';
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
+// Function to generate random password
+function generateRandomPassword($length = 10) {
+    $chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()';
+    $chars_length = strlen($chars) - 1;
+    $password = '';
+    
+    for ($i = 0; $i < $length; $i++) {
+        $password .= $chars[rand(0, $chars_length)];
+    }
+    
+    return $password;
+}
+
 if(isset($_GET['id'])){
     $user_id = intval($_GET['id']);
 
@@ -30,15 +43,6 @@ if(isset($_GET['id'])){
         $name = $user['name'];
 
         // Generate random password
-        function generateRandomPassword($length = 10){
-            $chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()';
-            $password = '';
-            for($i=0; $i<$length; $i++){
-                $password .= $chars[random_int(0, strlen($chars)-1)];
-            }
-            return $password;
-        }
-
         $randomPassword = generateRandomPassword();
         $hashedPassword = password_hash($randomPassword, PASSWORD_DEFAULT);
 
@@ -65,12 +69,12 @@ if(isset($_GET['id'])){
                 $mail->Port       = 587;
 
                 $mail->SMTPOptions = [
-    'ssl' => [
-        'verify_peer' => false,        // Server certificate ကို verify မလုပ်ဘူး
-        'verify_peer_name' => false,   // Server hostname ကို verify မလုပ်ဘူး
-        'allow_self_signed' => true    // self-signed certificate (မယုံကြည်နိုင်တဲ့ certificate) ကိုလည်း allow
-    ]
-];
+                    'ssl' => [
+                        'verify_peer' => false,
+                        'verify_peer_name' => false,
+                        'allow_self_signed' => true
+                    ]
+                ];
 
                 // Email sender & recipient
                 $mail->setFrom('heinthuhtet2004@gmail.com', 'Admin');
@@ -94,6 +98,7 @@ if(isset($_GET['id'])){
                 // Debug message
                 echo "<h3>User approved but email could not be sent</h3>";
                 echo "<p>Error: {$mail->ErrorInfo}</p>";
+                echo "<p><a href='SuperAdminUserLists.php'>Back to User List</a></p>";
                 exit;
             }
 

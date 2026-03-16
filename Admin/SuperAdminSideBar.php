@@ -27,17 +27,36 @@ if (session_status() === PHP_SESSION_NONE) {
                     <img src="<?= $_SESSION['profile_image'] ?>" alt="Profile" class="rounded-circle" width="45" height="45" style="object-fit: cover;">
                 <?php } else { ?>
                     <div class="profile-initials rounded-circle bg-white text-primary d-flex align-items-center justify-content-center" 
-                         style="width: 45px; height: 45px; font-weight: bold; font-size: 1.2rem;">
-                        <?= strtoupper(substr($_SESSION['name'] ?? $_SESSION['email'] ?? 'A', 0, 1)) ?>
-                    </div>
+     style="width: 45px; height: 45px; font-weight: bold; font-size: 1.2rem;">
+    <?php 
+    // Get first character from name or email
+    $initial = 'A';
+    
+    if (isset($_SESSION['name']) && !empty($_SESSION['name'])) {
+        $initial = strtoupper(substr($_SESSION['name'], 0, 1));
+    } elseif (isset($_SESSION['email']) && !empty($_SESSION['email'])) {
+        $initial = strtoupper(substr($_SESSION['email'], 0, 1));
+    }
+    
+    echo htmlspecialchars($initial);
+    ?>
+</div>
                 <?php } ?>
             </div>
-            <div class="profile-info">
-                <h6 class="mb-0 fw-bold text-white"><?= htmlspecialchars($_SESSION['name'] ?? 'Admin') ?></h6>
-                <small class="text-white-50">
-                    <i class="fa-solid fa-crown me-1"></i>Super Admin
-                </small>
-            </div>
+          <div class="profile-info">
+    <h6 class="mb-0 fw-bold text-white">
+        <?php 
+        $display_name = 'Admin';
+        if (isset($_SESSION['name']) && !empty($_SESSION['name'])) {
+            $display_name = $_SESSION['name'];
+        }
+        echo htmlspecialchars($display_name);
+        ?>
+    </h6>
+    <small class="text-white-50">
+        <i class="fa-solid fa-crown me-1"></i>Super Admin
+    </small>
+</div>
         </div>
     </div>
 

@@ -21,57 +21,92 @@ $user = mysqli_fetch_assoc($result);
 $total_schools = 0;
 $school_query = mysqli_query($db, "SELECT COUNT(*) as total FROM schools");
 if ($school_query) {
-    $total_schools = mysqli_fetch_assoc($school_query)['total'];
+    $school_data = mysqli_fetch_assoc($school_query);
+    $total_schools = $school_data['total'];
 }
 
 $total_users = 0;
 $user_query = mysqli_query($db, "SELECT COUNT(*) as total FROM users WHERE role_id = 1");
 if ($user_query) {
-    $total_users = mysqli_fetch_assoc($user_query)['total'];
+    $user_data = mysqli_fetch_assoc($user_query);
+    $total_users = $user_data['total'];
 }
 
 $pending_users = 0;
 $pending_query = mysqli_query($db, "SELECT COUNT(*) as total FROM users WHERE role_id = 1 AND status='Pending'");
 if ($pending_query) {
-    $pending_users = mysqli_fetch_assoc($pending_query)['total'];
+    $pending_data = mysqli_fetch_assoc($pending_query);
+    $pending_users = $pending_data['total'];
 }
 
 // Check if select_curriculum table exists
 $total_hotels = 0;
 $check_hotel_table = mysqli_query($db, "SHOW TABLES LIKE 'select_curriculum'");
-if (mysqli_num_rows($check_hotel_table) > 0) {
+if ($check_hotel_table && mysqli_num_rows($check_hotel_table) > 0) {
     $hotel_query = mysqli_query($db, "SELECT COUNT(*) as total FROM select_curriculum");
     if ($hotel_query) {
-        $total_hotels = mysqli_fetch_assoc($hotel_query)['total'];
+        $hotel_data = mysqli_fetch_assoc($hotel_query);
+        $total_hotels = $hotel_data['total'];
     }
 }
 
-// Check if hospitals table exists (assuming table name)
+// Check if hospitals table exists
 $total_hospitals = 0;
 $check_hospital_table = mysqli_query($db, "SHOW TABLES LIKE 'hospitals'");
-if (mysqli_num_rows($check_hospital_table) > 0) {
+if ($check_hospital_table && mysqli_num_rows($check_hospital_table) > 0) {
     $hospital_query = mysqli_query($db, "SELECT COUNT(*) as total FROM hospitals");
     if ($hospital_query) {
-        $total_hospitals = mysqli_fetch_assoc($hospital_query)['total'];
+        $hospital_data = mysqli_fetch_assoc($hospital_query);
+        $total_hospitals = $hospital_data['total'];
     }
 }
 
 // Check if transport table exists
 $total_transport = 0;
 $check_transport_table = mysqli_query($db, "SHOW TABLES LIKE 'edit_school'");
-if (mysqli_num_rows($check_transport_table) > 0) {
+if ($check_transport_table && mysqli_num_rows($check_transport_table) > 0) {
     $transport_query = mysqli_query($db, "SELECT COUNT(*) as total FROM edit_school");
     if ($transport_query) {
-        $total_transport = mysqli_fetch_assoc($transport_query)['total'];
+        $transport_data = mysqli_fetch_assoc($transport_query);
+        $total_transport = $transport_data['total'];
     }
 }
 
-// Get recent activities (optional)
+// Get recent activities
 $recent_users = [];
-$recent_users_query = mysqli_query($db, "SELECT name, created_at FROM users WHERE role_id = 1 ORDER BY user_id DESC LIMIT 3");
+$recent_users_query = mysqli_query($db, "SELECT name, created_at FROM users WHERE role_id = 1 ORDER BY user_id DESC LIMIT 5");
 if ($recent_users_query) {
     while ($row = mysqli_fetch_assoc($recent_users_query)) {
         $recent_users[] = $row;
+    }
+}
+
+// Helper function for time elapsed - SIMPLIFIED VERSION
+function time_elapsed_string($datetime) {
+    if (empty($datetime) || $datetime == '0000-00-00 00:00:00') {
+        return 'Recently';
+    }
+    
+    $timestamp = strtotime($datetime);
+    if (!$timestamp) {
+        return 'Recently';
+    }
+    
+    $diff = time() - $timestamp;
+    
+    if ($diff < 60) {
+        return $diff . ' seconds ago';
+    } elseif ($diff < 3600) {
+        $mins = floor($diff / 60);
+        return $mins . ' minute' . ($mins > 1 ? 's' : '') . ' ago';
+    } elseif ($diff < 86400) {
+        $hours = floor($diff / 3600);
+        return $hours . ' hour' . ($hours > 1 ? 's' : '') . ' ago';
+    } elseif ($diff < 2592000) {
+        $days = floor($diff / 86400);
+        return $days . ' day' . ($days > 1 ? 's' : '') . ' ago';
+    } else {
+        return date('M j, Y', $timestamp);
     }
 }
 ?>
@@ -117,22 +152,6 @@ if ($recent_users_query) {
 
             <!-- Right Side Navbar Items -->
             <div class="ms-auto d-flex align-items-center gap-3">
-                <!-- Search Bar -->
-                <!-- <div class="search-wrapper d-none d-md-block">
-                    <div class="input-group">
-                        <span class="input-group-text bg-transparent border-end-0">
-                            <i class="fa-solid fa-search text-muted"></i>
-                        </span>
-                        <input type="text" class="form-control border-start-0" placeholder="Search..." style="width: 200px;">
-                    </div>
-                </div> -->
-
-                <!-- Notification Icon -->
-                <!-- <div class="notification-wrapper position-relative">
-                    <i class="fa-solid fa-bell fs-5 text-secondary"></i>
-                    <span class="notification-badge"></span>
-                </div> -->
-
                 <!-- User Dropdown -->
                 <div class="dropdown">
                     <a class="text-dark d-flex align-items-center text-decoration-none dropdown-toggle" href="#"
@@ -142,11 +161,14 @@ if ($recent_users_query) {
                             <small class="text-muted">Super Admin</small>
                         </div>
                         <?php if(isset($_SESSION['profile_image']) && $_SESSION['profile_image'] != '') { ?>
-                            <img src="<?= $_SESSION['profile_image'] ?>" alt="avatar" class="rounded-circle" width="40" height="40" style="object-fit: cover;">
+                            <img src="<?php echo htmlspecialchars($_SESSION['profile_image']); ?>" alt="avatar" class="rounded-circle" width="40" height="40" style="object-fit: cover;">
                         <?php } else { ?>
                             <div class="user-avatar rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" 
                                  style="width: 40px; height: 40px; font-weight: bold;">
-                                <?= strtoupper(substr($_SESSION['email'] ?? 'A', 0, 1)) ?>
+                                <?php 
+                                $first_char = !empty($_SESSION['email']) ? strtoupper(substr($_SESSION['email'], 0, 1)) : 'A';
+                                echo htmlspecialchars($first_char);
+                                ?>
                             </div>
                         <?php } ?>
                     </a>
@@ -157,11 +179,6 @@ if ($recent_users_query) {
                                 <i class="fa-solid fa-user me-2 text-primary"></i> Profile
                             </a>
                         </li>
-                        <!-- <li>
-                            <a class="dropdown-item py-2 d-flex align-items-center" href="settings.php">
-                                <i class="fa-solid fa-gear me-2 text-secondary"></i> Settings
-                            </a>
-                        </li> -->
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <a class="dropdown-item py-2 d-flex align-items-center text-danger" href="login.php">
@@ -186,15 +203,21 @@ if ($recent_users_query) {
                                 <i class="fa-solid fa-chart-line fs-1 text-white"></i>
                             </div>
                             <div>
-                                <h2 class="fw-bold text-white mb-1">
-                                    Welcome back, <?= htmlspecialchars($user['name'] ?? 'Super Admin'); ?>! 👋
-                                </h2>
+                             <h2 class="fw-bold text-white mb-1">
+    Welcome back, <?php 
+        $display_name = 'Super Admin';
+        if (isset($user['name']) && !empty($user['name'])) {
+            $display_name = $user['name'];
+        }
+        echo htmlspecialchars($display_name); 
+    ?>! 👋
+</h2>
                                 <p class="text-white-50 mb-0">Here's what's happening with your platform today.</p>
                             </div>
                         </div>
                         <div class="date-badge bg-white bg-opacity-20 px-4 py-2 rounded-pill">
                             <i class="fa-regular fa-calendar me-2"></i>
-                            <?= date('l, F j, Y'); ?>
+                            <?php echo date('l, F j, Y'); ?>
                         </div>
                     </div>
                 </div>
@@ -209,7 +232,7 @@ if ($recent_users_query) {
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <span class="text-secondary text-uppercase small fw-semibold">Total Schools</span>
-                            <h3 class="fw-bold mb-0 mt-2"><?= $total_schools ?></h3>
+                            <h3 class="fw-bold mb-0 mt-2"><?php echo $total_schools; ?></h3>
                             <a href="selectSchool.php" class="text-decoration-none small">
                                 View Details <i class="fa-solid fa-arrow-right ms-1"></i>
                             </a>
@@ -230,7 +253,7 @@ if ($recent_users_query) {
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <span class="text-secondary text-uppercase small fw-semibold">Total Users</span>
-                            <h3 class="fw-bold mb-0 mt-2"><?= $total_users ?></h3>
+                            <h3 class="fw-bold mb-0 mt-2"><?php echo $total_users; ?></h3>
                             <a href="superAdminUserLists.php" class="text-decoration-none small">
                                 View Details <i class="fa-solid fa-arrow-right ms-1"></i>
                             </a>
@@ -251,7 +274,7 @@ if ($recent_users_query) {
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <span class="text-secondary text-uppercase small fw-semibold">Pending Approval</span>
-                            <h3 class="fw-bold mb-0 mt-2"><?= $pending_users ?></h3>
+                            <h3 class="fw-bold mb-0 mt-2"><?php echo $pending_users; ?></h3>
                             <a href="superAdminUserLists.php?filter=pending" class="text-decoration-none small">
                                 Review Now <i class="fa-solid fa-arrow-right ms-1"></i>
                             </a>
@@ -272,7 +295,7 @@ if ($recent_users_query) {
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <span class="text-secondary text-uppercase small fw-semibold">Total Hotels</span>
-                            <h3 class="fw-bold mb-0 mt-2"><?= $total_hotels ?></h3>
+                            <h3 class="fw-bold mb-0 mt-2"><?php echo $total_hotels; ?></h3>
                             <?php if ($total_hotels > 0): ?>
                                 <a href="select_curriculum.php" class="text-decoration-none small">
                                     View Details <i class="fa-solid fa-arrow-right ms-1"></i>
@@ -297,7 +320,7 @@ if ($recent_users_query) {
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <span class="text-secondary text-uppercase small fw-semibold">Hospitals</span>
-                            <h3 class="fw-bold mb-0 mt-2"><?= $total_hospitals ?></h3>
+                            <h3 class="fw-bold mb-0 mt-2"><?php echo $total_hospitals; ?></h3>
                             <?php if ($total_hospitals > 0): ?>
                                 <a href="hospitals.php" class="text-decoration-none small">
                                     View Details <i class="fa-solid fa-arrow-right ms-1"></i>
@@ -319,7 +342,7 @@ if ($recent_users_query) {
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <span class="text-secondary text-uppercase small fw-semibold">Transport</span>
-                            <h3 class="fw-bold mb-0 mt-2"><?= $total_transport ?></h3>
+                            <h3 class="fw-bold mb-0 mt-2"><?php echo $total_transport; ?></h3>
                             <?php if ($total_transport > 0): ?>
                                 <a href="edit_school.php" class="text-decoration-none small">
                                     View Details <i class="fa-solid fa-arrow-right ms-1"></i>
@@ -369,17 +392,6 @@ if ($recent_users_query) {
                             <h6 class="fw-bold mb-1">Platform Activity</h6>
                             <small class="text-muted">User registrations and content updates</small>
                         </div>
-                        <!-- <div class="dropdown">
-                            <button class="btn btn-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                                This Week
-                            </button>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="#">Today</a></li>
-                                <li><a class="dropdown-item" href="#">This Week</a></li>
-                                <li><a class="dropdown-item" href="#">This Month</a></li>
-                                <li><a class="dropdown-item" href="#">This Year</a></li>
-                            </ul>
-                        </div> -->
                     </div>
                     <canvas id="activityChart" style="width:100%; max-height:300px;"></canvas>
                 </div>
@@ -397,8 +409,8 @@ if ($recent_users_query) {
                                 <i class="fa-solid fa-user-plus text-primary"></i>
                             </div>
                             <div>
-                                <p class="mb-1 fw-semibold"><?= htmlspecialchars($recent['name']) ?> registered</p>
-                                <!-- <small class="text-muted"><?= time_elapsed_string($recent['created_at']) ?></small> -->
+                                <p class="mb-1 fw-semibold"><?php echo htmlspecialchars($recent['name']); ?> registered</p>
+                                <small class="text-muted"><?php echo time_elapsed_string($recent['created_at']); ?></small>
                             </div>
                         </div>
                         <?php endforeach; ?>
@@ -467,8 +479,8 @@ if ($recent_users_query) {
 
 .date-badge {
     background: rgba(255,255,255,0.2);
-    /* color: white; */
     font-size: 0.9rem;
+    color: white;
 }
 
 /* Stats Cards */
@@ -538,6 +550,16 @@ if ($recent_users_query) {
     color: white;
 }
 
+.btn-outline-secondary {
+    border: 1px solid #6c757d;
+    color: #6c757d;
+}
+
+.btn-outline-secondary:hover {
+    background: #6c757d;
+    color: white;
+}
+
 /* Chart Card */
 .chart-card {
     border: 1px solid rgba(0,0,0,0.05);
@@ -565,52 +587,6 @@ if ($recent_users_query) {
     display: flex;
     align-items: center;
     justify-content: center;
-}
-
-/* Notification Badge */
-.notification-wrapper {
-    cursor: pointer;
-    padding: 8px;
-    border-radius: 10px;
-    transition: all 0.3s ease;
-}
-
-.notification-wrapper:hover {
-    background: #f0f2f5;
-}
-
-.notification-badge {
-    position: absolute;
-    top: 5px;
-    right: 5px;
-    width: 8px;
-    height: 8px;
-    background: #dc3545;
-    border-radius: 50%;
-    border: 2px solid white;
-}
-
-/* Search Wrapper */
-.search-wrapper .input-group {
-    border-radius: 50px;
-    overflow: hidden;
-    border: 1px solid #e0e0e0;
-    transition: all 0.3s ease;
-}
-
-.search-wrapper .input-group:focus-within {
-    border-color: #C850C0;
-    box-shadow: 0 0 0 3px rgba(200, 80, 192, 0.1);
-}
-
-.search-wrapper .input-group-text,
-.search-wrapper .form-control {
-    border: none;
-    background: white;
-}
-
-.search-wrapper .form-control:focus {
-    box-shadow: none;
 }
 
 /* User Dropdown */
@@ -740,40 +716,6 @@ if ($recent_users_query) {
 }
 </style>
 
-<?php
-// Helper function for time elapsed
-function time_elapsed_string($datetime, $full = false) {
-    if (!$datetime) return 'Unknown';
-    
-    $now = new DateTime;
-    $ago = new DateTime($datetime);
-    $diff = $now->diff($ago);
-
-    $diff->w = floor($diff->d / 7);
-    $diff->d -= $diff->w * 7;
-
-    $string = array(
-        'y' => 'year',
-        'm' => 'month',
-        'w' => 'week',
-        'd' => 'day',
-        'h' => 'hour',
-        'i' => 'minute',
-        's' => 'second',
-    );
-    foreach ($string as $k => &$v) {
-        if ($diff->$k) {
-            $v = $diff->$k . ' ' . $v . ($diff->$k > 1 ? 's' : '');
-        } else {
-            unset($string[$k]);
-        }
-    }
-
-    if (!$full) $string = array_slice($string, 0, 1);
-    return $string ? implode(', ', $string) . ' ago' : 'just now';
-}
-?>
-
 <script>
 // Toggle sidebar function
 function toggleSidebar() {
@@ -781,61 +723,66 @@ function toggleSidebar() {
     const mainContent = document.querySelector('.main-content');
     const hamburger = document.getElementById('toggleBtn');
 
-    sidebar.classList.toggle('hide');
-    mainContent.classList.toggle('full');
-    hamburger.classList.toggle('active');
+    if (sidebar) {
+        sidebar.classList.toggle('hide');
+        mainContent.classList.toggle('full');
+        hamburger.classList.toggle('active');
+    }
 }
 
 // Activity Chart
 document.addEventListener('DOMContentLoaded', function() {
-    const ctx = document.getElementById('activityChart').getContext('2d');
-    
-    // Sample data - replace with actual data from your database
-    const activityChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-            datasets: [{
-                label: 'User Registrations',
-                data: [5, 8, 12, 7, 15, 10, 6],
-                borderColor: '#4158D0',
-                backgroundColor: 'rgba(65, 88, 208, 0.1)',
-                tension: 0.4,
-                fill: true
-            }, {
-                label: 'Content Updates',
-                data: [3, 6, 9, 5, 11, 8, 4],
-                borderColor: '#C850C0',
-                backgroundColor: 'rgba(200, 80, 192, 0.1)',
-                tension: 0.4,
-                fill: true
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    display: true,
-                    position: 'bottom'
-                }
+    const canvas = document.getElementById('activityChart');
+    if (canvas) {
+        const ctx = canvas.getContext('2d');
+        
+        // Sample data - replace with actual data from your database
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'User Registrations',
+                    data: [5, 8, 12, 7, 15, 10, 6],
+                    borderColor: '#4158D0',
+                    backgroundColor: 'rgba(65, 88, 208, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }, {
+                    label: 'Content Updates',
+                    data: [3, 6, 9, 5, 11, 8, 4],
+                    borderColor: '#C850C0',
+                    backgroundColor: 'rgba(200, 80, 192, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
             },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    grid: {
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
                         display: true,
-                        color: 'rgba(0,0,0,0.05)'
+                        position: 'bottom'
                     }
                 },
-                x: {
-                    grid: {
-                        display: false
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            display: true,
+                            color: 'rgba(0,0,0,0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
                     }
                 }
             }
-        }
-    });
+        });
+    }
 });
 
 // Auto close sidebar on mobile
@@ -845,12 +792,12 @@ function checkScreenSize() {
     const hamburger = document.getElementById('toggleBtn');
     
     if (window.innerWidth <= 768) {
-        sidebar.classList.add('hide');
-        mainContent.classList.add('full');
+        if (sidebar) sidebar.classList.add('hide');
+        if (mainContent) mainContent.classList.add('full');
         if(hamburger) hamburger.classList.add('active');
     } else {
-        sidebar.classList.remove('hide');
-        mainContent.classList.remove('full');
+        if (sidebar) sidebar.classList.remove('hide');
+        if (mainContent) mainContent.classList.remove('full');
         if(hamburger) hamburger.classList.remove('active');
     }
 }
@@ -861,9 +808,9 @@ window.addEventListener('resize', checkScreenSize);
 
 // Initialize tooltips
 document.addEventListener('DOMContentLoaded', function() {
-    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
-    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-        return new bootstrap.Tooltip(tooltipTriggerEl)
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
     });
 });
 </script>

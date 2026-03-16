@@ -75,10 +75,17 @@ $total_pages = ceil($total_row['total'] / $limit);
                         <?php if(isset($_SESSION['profile_image']) && $_SESSION['profile_image'] != '') { ?>
                             <img src="<?= $_SESSION['profile_image'] ?>" alt="avatar" class="rounded-circle" width="40" height="40" style="object-fit: cover;">
                         <?php } else { ?>
-                            <div class="user-avatar rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" 
-                                 style="width: 40px; height: 40px; font-weight: bold;">
-                                <?= strtoupper(substr($_SESSION['email'] ?? 'A', 0, 1)) ?>
-                            </div>
+                          <div class="user-avatar rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" 
+     style="width: 40px; height: 40px; font-weight: bold;">
+    <?php 
+    // Get first character from email
+    $initial = 'A';
+    if (isset($_SESSION['email']) && !empty($_SESSION['email'])) {
+        $initial = strtoupper(substr($_SESSION['email'], 0, 1));
+    }
+    echo htmlspecialchars($initial);
+    ?>
+</div>
                         <?php } ?>
                     </a>
 
